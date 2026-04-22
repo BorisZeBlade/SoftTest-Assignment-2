@@ -1,0 +1,118 @@
+### Health check
+GET http://{{host}}/
+
+### Create student
+POST http://{{host}}/api/students
+Content-Type: application/json
+
+{
+  "name": "Bob Bobov",
+  "email": "bob@example.com"
+}
+
+> {%
+client.test("Student created", function() {
+  client.assert(response.status === 201, "Expected 201");
+  client.assert(response.body.name === "Bob Bobov", "Name should be Bob Bobov");
+  client.global.set("studentId", response.body.id);
+});
+%}
+
+### Get all students
+GET http://{{host}}/api/students
+
+> {%
+client.test("Students list returned", function() {
+  client.assert(response.status === 200, "Expected 200");
+  client.assert(response.body.length >= 1, "Students array should not be empty");
+});
+%}
+
+### Update student
+PUT http://{{host}}/api/students/{{studentId}}
+Content-Type: application/json
+
+{
+  "name": "Bob Bobov",
+  "email": "bob.bobov@example.com"
+}
+
+> {%
+client.test("Student updated", function() {
+  client.assert(response.status === 200, "Expected 200");
+  client.assert(response.body.name === "Bob Bobov", "Student should be updated");
+});
+%}
+
+### Create course
+POST http://{{host}}/api/courses
+Content-Type: application/json
+
+{
+  "course_name": "Software Testing",
+  "instructor": "Dr. Ceken",
+  "credit_hours": 3
+}
+
+> {%
+client.test("Course created", function() {
+  client.assert(response.status === 201, "Expected 201");
+  client.assert(response.body.course_name === "Software Testing", "Course name mismatch");
+  client.global.set("courseId", response.body.id);
+});
+%}
+
+### Enroll student
+POST http://{{host}}/api/enrollments
+Content-Type: application/json
+
+{
+  "student_id": {{studentId}},
+  "course_id": {{courseId}}
+}
+
+> {%
+client.test("Enrollment created", function() {
+  client.assert(response.status === 201, "Expected 201");
+  client.global.set("enrollmentId", response.body.id);
+});
+%}
+
+### Add grades
+PUT http://{{host}}/api/enrollments/{{enrollmentId}}/grades
+Content-Type: application/json
+
+{
+  "assignment1": 85,
+  "assignment2": 90,
+  "midterm_exam": 88,
+  "final_exam": 92,
+  "final_project": 95
+}
+
+> {%
+client.test("Grades updated", function() {
+  client.assert(response.status === 200, "Expected 200");
+  client.assert(response.body.final_grade > 0, "Final grade should be calculated");
+});
+%}
+
+### Get final grade
+GET http://{{host}}/api/enrollments/{{enrollmentId}}/final-grade
+
+> {%
+client.test("Final grade returned", function() {
+  client.assert(response.status === 200, "Expected 200");
+  client.assert(response.body.final_grade === 89.9, "Final grade should equal 89.9");
+});
+%}
+
+### Get GPA
+GET http://{{host}}/api/students/{{studentId}}/gpa
+
+> {%
+client.test("GPA returned", function() {
+  client.assert(response.status === 200, "Expected 200");
+  client.assert(response.body.gpa >= 0, "GPA should be present");
+});
+%}
